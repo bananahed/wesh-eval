@@ -1,0 +1,53 @@
+# Default price table (spec 02 §4, extended by 05 §4.2). User-overridable via
+# config (pricing.table).
+#
+#   cost_usd = input_tokens/1000       * input_per_1k
+#            + output_tokens/1000      * output_per_1k
+#            + cache_read_tokens/1000  * cache_read_per_1k
+#            + cache_write_tokens/1000 * cache_write_per_1k
+#
+# input_per_1k prices *uncached* input: the adapters normalize so input_tokens
+# excludes cache reads on every provider (D20), keeping the four terms disjoint.
+#
+# The cache_* keys are OPTIONAL. When absent those tokens are billed at the full
+# input rate, never at zero (D21) — see gpt-4-turbo below, which predates prompt
+# caching. Savings are only reported for models that declare real cache rates.
+#
+# Rates below are the published list prices at time of packaging, with cache rates
+# derived from each provider's standard multiplier (Anthropic 0.1x read / 1.25x
+# write; OpenAI 0.5x cached input, no write charge). Verify against current
+# provider pricing for your account — this table is meant to be edited.
+# Unknown model -> cost null + a warning finding; never a hard error.
+
+openai:
+  gpt-4o:
+    { input_per_1k: 0.0025, output_per_1k: 0.010,
+      cache_read_per_1k: 0.00125, cache_write_per_1k: 0.0 }
+  gpt-4o-mini:
+    { input_per_1k: 0.00015, output_per_1k: 0.0006,
+      cache_read_per_1k: 0.000075, cache_write_per_1k: 0.0 }
+  # No cache keys: predates prompt caching, so any cache tokens fall back to the
+  # full input rate rather than looking free.
+  gpt-4-turbo: { input_per_1k: 0.010, output_per_1k: 0.030 }
+
+anthropic:
+  claude-sonnet-4:
+    { input_per_1k: 0.003, output_per_1k: 0.015,
+      cache_read_per_1k: 0.0003, cache_write_per_1k: 0.00375 }
+  claude-opus-4:
+    { input_per_1k: 0.015, output_per_1k: 0.075,
+      cache_read_per_1k: 0.0015, cache_write_per_1k: 0.01875 }
+  claude-3-5-sonnet:
+    { input_per_1k: 0.003, output_per_1k: 0.015,
+      cache_read_per_1k: 0.0003, cache_write_per_1k: 0.00375 }
+  claude-3-5-haiku:
+    { input_per_1k: 0.0008, output_per_1k: 0.004,
+      cache_read_per_1k: 0.00008, cache_write_per_1k: 0.001 }
+
+bedrock:
+  anthropic.claude-sonnet-4:
+    { input_per_1k: 0.003, output_per_1k: 0.015,
+      cache_read_per_1k: 0.0003, cache_write_per_1k: 0.00375 }
+  anthropic.claude-3-5-sonnet:
+    { input_per_1k: 0.003, output_per_1k: 0.015,
+      cache_read_per_1k: 0.0003, cache_write_per_1k: 0.00375 }

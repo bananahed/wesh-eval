@@ -1,0 +1,50 @@
+# Optional one-command deploy (spec 04 §5.1, D14).
+#
+# Default:  docker compose up
+#   -> server + bundled UI + a persistent SQLite volume, in one container.
+#      No ClickHouse/MySQL/Redis/MinIO — local-first, minimal weight.
+#
+# Mongo:    docker compose --profile mongo up
+#   -> swaps the repository to a MongoDB document store (the [mongo] extra).
+#
+# Because the container binds to 0.0.0.0, the security guard (spec 04 §4.3)
+# requires WESH_EVAL_ALLOW_REMOTE=true and a shared WESH_EVAL_TOKEN. Set the
+# token via a .env file or your shell; clients must send it as
+# `Authorization: Bearer <token>`.
+
+services:
+  wesh-eval:
+    build: .
+    ports:
+      - "7000:7000"
+    environment:
+      WESH_EVAL_DB_PATH: /data/wesh.db
+      WESH_EVAL_ALLOW_REMOTE: "true"
+      WESH_EVAL_TOKEN: "${WESH_EVAL_TOKEN:?set WESH_EVAL_TOKEN in your env or .env}"
+    volumes:
+      - wesh_data:/data
+
+  # Optional MongoDB backend (docker compose --profile mongo up).
+  wesh-eval-mongo:
+    profiles: ["mongo"]
+    build: .
+    command: ["wesh-eval", "serve", "--host", "0.0.0.0", "--port", "7000"]
+    ports:
+      - "7000:7000"
+    environment:
+      WESH_EVAL_DB: mongo
+      WESH_EVAL_MONGO_URI: mongodb://mongo:27017
+      WESH_EVAL_ALLOW_REMOTE: "true"
+      WESH_EVAL_TOKEN: "${WESH_EVAL_TOKEN:?set WESH_EVAL_TOKEN in your env or .env}"
+    depends_on:
+      - mongo
+
+  mongo:
+    profiles: ["mongo"]
+    image: mongo:7
+    volumes:
+      - wesh_mongo:/data/db
+
+volumes:
+  wesh_data:
+  wesh_mongo:

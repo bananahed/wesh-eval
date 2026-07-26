@@ -1,0 +1,48 @@
+# --- docs ---
+docs/
+
+# --- local / non-source artifacts ---
+changes_conversation.log
+aris-project-tracker.xlsx
+.~lock.*#
+.claude/
+
+# --- installations & build output ---
+.venv/
+venv/
+env/
+ENV/
+node_modules/
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+__pycache__/
+*.py[cod]
+*.so
+
+# --- tool caches ---
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+
+# --- runtime output (created by the package itself) ---
+# Default SQLite store + its WAL sidecars, and the content-offload directory.
+*.db
+*.db-wal
+*.db-shm
+/traces/
+/baselines/
+
+# --- environment / editor ---
+.env
+.env.*
+wesh-eval.local.yaml
+.DS_Store
+.idea/
+.vscode/
